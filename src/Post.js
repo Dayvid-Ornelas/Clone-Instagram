@@ -5,7 +5,7 @@
  * via SVG inline), contagem de curtidas, legenda e seção de comentários em
  * tempo real.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import firebase from 'firebase';
 import { db } from './firebase.js';
 import Avatar from './Avatar.js';
@@ -81,6 +81,57 @@ function TrashIcon() {
   );
 }
 
+/**
+ * Carrossel de imagens no estilo Instagram: navegação lateral, indicadores
+ * (bolinhas) e arrasto no toque. Com uma só imagem, renderiza normal.
+ */
+function Carousel({ images, alt }) {
+  const [index, setIndex] = useState(0);
+  const startX = useRef(null);
+  const total = images.length;
+  const multi = total > 1;
+
+  const go = (delta) => setIndex((i) => Math.min(Math.max(i + delta, 0), total - 1));
+
+  function onTouchStart(e) {
+    startX.current = e.touches[0].clientX;
+  }
+  function onTouchEnd(e) {
+    if (startX.current == null) return;
+    const dx = e.changedTouches[0].clientX - startX.current;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    startX.current = null;
+  }
+
+  if (!total) return null;
+
+  return (
+    <div className="carousel" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <img className="post__image" src={images[index]} alt={alt} />
+      {multi && (
+        <>
+          {index > 0 && (
+            <button type="button" className="carousel__nav carousel__nav--prev" onClick={() => go(-1)} aria-label="Imagem anterior">
+              ‹
+            </button>
+          )}
+          {index < total - 1 && (
+            <button type="button" className="carousel__nav carousel__nav--next" onClick={() => go(1)} aria-label="Próxima imagem">
+              ›
+            </button>
+          )}
+          <div className="carousel__dots">
+            {images.map((_, i) => (
+              <span key={i} className={'carousel__dot' + (i === index ? ' carousel__dot--active' : '')} />
+            ))}
+          </div>
+          <span className="carousel__count">{index + 1}/{total}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Post({ id, info, user, onRequireLogin, onDelete }) {
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(info.likes || 0);
@@ -144,7 +195,16 @@ export default function Post({ id, info, user, onRequireLogin, onDelete }) {
         )}
       </div>
 
-      <img className="post__image" src={info.image} alt={info.titulo || 'Publicação'} />
+      <Carousel
+        images={
+          Array.isArray(info.images) && info.images.length
+            ? info.images
+            : info.image
+            ? [info.image]
+            : []
+        }
+        alt={info.titulo || 'Publicação'}
+      />
 
       <div className="post__actions">
         <button type="button" className="post__action" onClick={toggleLike} aria-label="Curtir">
