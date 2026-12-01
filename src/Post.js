@@ -1,8 +1,9 @@
 /**
  * Post.js
  * Cartão de publicação no estilo Instagram: cabeçalho (avatar + usuário +
- * menu), imagem, linha de ações (curtir/comentar/compartilhar/salvar via SVG
- * inline), contagem de curtidas, legenda e seção de comentários em tempo real.
+ * ação de excluir), imagem, linha de ações (curtir/comentar/compartilhar/salvar
+ * via SVG inline), contagem de curtidas, legenda e seção de comentários em
+ * tempo real.
  */
 import React, { useEffect, useState } from 'react';
 import firebase from 'firebase';
@@ -65,8 +66,22 @@ function SaveIcon({ filled }) {
   );
 }
 
-export default function Post({ id, info, user, onRequireLogin }) {
-  const isSeed = Boolean(info.seed);
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d="M9 3.6h6l.4 1.2h3.3a.8.8 0 0 1 0 1.6H5.3a.8.8 0 0 1 0-1.6h3.3L9 3.6zM7 8h10l-.4 9.6a2 2 0 0 1-2 1.9H9.4a2 2 0 0 1-2-1.9L7 8zm3 2.4v7m4-7v7"
+        fill="none"
+        stroke="#262626"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export default function Post({ id, info, user, onRequireLogin, onDelete }) {
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(info.likes || 0);
   const [saved, setSaved] = useState(false);
@@ -74,7 +89,6 @@ export default function Post({ id, info, user, onRequireLogin }) {
   const [texto, setTexto] = useState('');
 
   useEffect(() => {
-    if (isSeed) return undefined;
     const unsub = db
       .collection('posts')
       .doc(id)
@@ -89,7 +103,7 @@ export default function Post({ id, info, user, onRequireLogin }) {
         () => setComentarios([])
       );
     return () => unsub();
-  }, [id, isSeed]);
+  }, [id]);
 
   function toggleLike() {
     setLiked((prev) => {
@@ -102,15 +116,6 @@ export default function Post({ id, info, user, onRequireLogin }) {
     e.preventDefault();
     const valor = texto.trim();
     if (!valor) return;
-
-    if (isSeed) {
-      setComentarios((prev) => [
-        { id: `local-${Date.now()}`, info: { nome: user, comentario: valor } },
-        ...prev,
-      ]);
-      setTexto('');
-      return;
-    }
 
     db.collection('posts').doc(id).collection('comentarios').add({
       nome: user,
@@ -127,7 +132,16 @@ export default function Post({ id, info, user, onRequireLogin }) {
           <Avatar username={info.username} size={32} />
           <span className="post__username">{info.username}</span>
         </div>
-        <span className="post__more" aria-hidden="true">•••</span>
+        {user && (
+          <button
+            type="button"
+            className="post__delete"
+            onClick={onDelete}
+            aria-label={`Excluir publicação de ${info.username}`}
+          >
+            <TrashIcon />
+          </button>
+        )}
       </div>
 
       <img className="post__image" src={info.image} alt={info.titulo || 'Publicação'} />

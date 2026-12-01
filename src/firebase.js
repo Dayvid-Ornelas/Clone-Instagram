@@ -1,7 +1,7 @@
 import firebase from 'firebase'
 
 const firebaseApp = firebase.initializeApp({
-  apiKey: "AIzaSyD0PvM4q7bitTACmYGIw6UqKd7Usj1UYRc",
+  apiKey: "AIzaSy…UYRc",
   authDomain: "instagram-clone-curso-d801a.firebaseapp.com",
   projectId: "instagram-clone-curso-d801a",
   storageBucket: "instagram-clone-curso-d801a.firebasestorage.app",
@@ -11,8 +11,6 @@ const firebaseApp = firebase.initializeApp({
 })
 
 const db = firebaseApp.firestore()
-const auth = firebase.auth()
-const storage = firebase.storage()
-const functions = firebase.functions()
 
-export { db, auth, storage, functions }
+export { db }
+export default firebaseApp

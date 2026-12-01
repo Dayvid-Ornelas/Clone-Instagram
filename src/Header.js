@@ -52,7 +52,7 @@ function MessageIcon() {
   );
 }
 
-export default function Header({ user, onLoginClick, onLogout, onUpload }) {
+export default function Header({ user, onLoginClick, onLogout, onUpload, onChangePassword }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   function handleAvatarClick() {
@@ -108,6 +108,16 @@ export default function Header({ user, onLoginClick, onLogout, onUpload }) {
                   }}
                 >
                   Publicar
+                </button>
+                <button
+                  type="button"
+                  className="userMenu__item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onChangePassword();
+                  }}
+                >
+                  Alterar senha
                 </button>
                 <button
                   type="button"

@@ -1,35 +1,33 @@
 /**
  * App.js
- * Componente raiz do clone do Instagram. Mantém o estado de autenticação,
- * assina as coleções `posts` e `stories` em tempo real (com fallback para o
- * seed local quando o Firestore está vazio) e orquestra as telas: header,
- * stories, feed, tela de login, modal de upload e visualizador de story.
+ * Componente raiz do clone do Instagram. Mantém o estado de sessão (login via
+ * coleção `usuarios`), assina as coleções `posts` e `stories` em tempo real e
+ * orquestra as telas: header, stories, feed, login, troca de senha, upload e
+ * visualizador de story.
  */
 import './App.css';
 import { useEffect, useState } from 'react';
-import { db, auth } from './firebase.js';
+import { db } from './firebase.js';
+import { getSessionUser, logout as clearSession } from './userStore.js';
 import Header from './Header.js';
 import Stories from './Stories.js';
 import StoryViewer from './StoryViewer.js';
 import Post from './Post.js';
 import LoginScreen from './LoginScreen.js';
 import UploadModal from './UploadModal.js';
-import { SEED_POSTS, SEED_STORIES } from './seedData.js';
+import ChangePasswordModal from './ChangePasswordModal.js';
 
 function App() {
-  const [user, setUser] = useState(null);
-  const [posts, setPosts] = useState(null);
-  const [stories, setStories] = useState(null);
+  const [user, setUser] = useState(() => getSessionUser());
+  const [posts, setPosts] = useState([]);
+  const [stories, setStories] = useState([]);
 
   const [loginOpen, setLoginOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [uploadMode, setUploadMode] = useState(null); // null | 'post' | 'story'
   const [viewerIndex, setViewerIndex] = useState(null);
 
   useEffect(() => {
-    const unsubAuth = auth.onAuthStateChanged((val) => {
-      setUser(val ? val.displayName || val.email : null);
-    });
-
     const unsubPosts = db
       .collection('posts')
       .orderBy('timestamp', 'desc')
@@ -51,14 +49,10 @@ function App() {
       );
 
     return () => {
-      unsubAuth();
       unsubPosts();
       unsubStories();
     };
   }, []);
-
-  const feed = posts && posts.length > 0 ? posts : SEED_POSTS;
-  const storyList = stories && stories.length > 0 ? stories : SEED_STORIES;
 
   function openLogin() {
     setLoginOpen(true);
@@ -73,7 +67,33 @@ function App() {
   }
 
   function handleLogout() {
-    auth.signOut();
+    clearSession();
+    setUser(null);
+  }
+
+  function handleLogin(username) {
+    setUser(username);
+  }
+
+  async function handleDeletePost(post) {
+    if (!window.confirm('Deseja excluir esta publicação?')) return;
+    try {
+      const ref = db.collection('posts').doc(post.id);
+      const comments = await ref.collection('comentarios').get();
+      await Promise.all(comments.docs.map((doc) => doc.ref.delete()));
+      await ref.delete();
+    } catch (err) {
+      window.alert('Não foi possível excluir a publicação.');
+    }
+  }
+
+  function handleDeleteStory(story) {
+    if (!window.confirm('Deseja excluir este story?')) return;
+    db.collection('stories')
+      .doc(story.id)
+      .delete()
+      .then(() => setViewerIndex(null))
+      .catch(() => window.alert('Não foi possível excluir o story.'));
   }
 
   return (
@@ -83,32 +103,44 @@ function App() {
         onLoginClick={openLogin}
         onLogout={handleLogout}
         onUpload={() => (user ? setUploadMode('post') : openLogin())}
+        onChangePassword={() => setPasswordOpen(true)}
       />
 
       <main className="appMain">
-        <Stories stories={storyList} onOpen={(i) => setViewerIndex(i)} onAdd={handleAddStory} />
+        <Stories
+          stories={stories}
+          user={user}
+          onOpen={(i) => setViewerIndex(i)}
+          onAdd={handleAddStory}
+          onDeleteStory={handleDeleteStory}
+        />
 
         <div className="feed">
-          {feed.map((val) => (
+          {posts.map((val) => (
             <Post
               key={val.id}
               id={val.id}
               info={val.info}
               user={user}
               onRequireLogin={openLogin}
+              onDelete={() => handleDeletePost(val)}
             />
           ))}
         </div>
       </main>
 
-      {loginOpen && <LoginScreen onClose={() => setLoginOpen(false)} />}
+      {loginOpen && <LoginScreen onClose={() => setLoginOpen(false)} onLogin={handleLogin} />}
+
+      {passwordOpen && <ChangePasswordModal user={user} onClose={() => setPasswordOpen(false)} />}
 
       {uploadMode && <UploadModal user={user} mode={uploadMode} onClose={() => setUploadMode(null)} />}
 
-      {viewerIndex !== null && (
+      {viewerIndex !== null && stories.length > 0 && (
         <StoryViewer
-          stories={storyList}
+          stories={stories}
           startIndex={viewerIndex}
+          user={user}
+          onDeleteStory={handleDeleteStory}
           onClose={() => setViewerIndex(null)}
         />
       )}

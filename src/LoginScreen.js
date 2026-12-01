@@ -1,43 +1,41 @@
 /**
  * LoginScreen.js
- * Tela dedicada de login/cadastro (Firebase Auth, e-mail + senha). No cadastro
- * o campo "username" é usado como displayName do usuário.
+ * Tela de login/cadastro baseada no Firestore (coleção `usuarios`), sem
+ * Firebase Auth. O login aceita nome de usuário OU e-mail + senha; o cadastro
+ * cria o documento do usuário com a senha em hash SHA-256.
  */
 import React, { useState } from 'react';
-import { auth } from './firebase.js';
+import { login, signup } from './userStore.js';
 
-export default function LoginScreen({ onClose }) {
+export default function LoginScreen({ onClose, onLogin }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const isSignup = mode === 'signup';
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    if (isSignup) {
-      auth
-        .createUserWithEmailAndPassword(email, password)
-        .then((cred) => cred.user.updateProfile({ displayName: username }))
-        .then(() => {
-          onClose();
-        })
-        .catch((err) => setError(err.message))
-        .finally(() => setLoading(false));
-    } else {
-      auth
-        .signInWithEmailAndPassword(email, password)
-        .then(() => {
-          onClose();
-        })
-        .catch((err) => setError(err.message))
-        .finally(() => setLoading(false));
+    try {
+      let user;
+      if (isSignup) {
+        user = await signup(username, email, password);
+      } else {
+        user = await login(identifier, password);
+      }
+      onLogin(user.username);
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Algo deu errado.');
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -54,20 +52,31 @@ export default function LoginScreen({ onClose }) {
         </p>
 
         <form className="auth__form" onSubmit={handleSubmit}>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="E-mail"
-            autoComplete="email"
-            required
-          />
-          {isSignup && (
+          {isSignup ? (
+            <>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Nome de usuário"
+                autoComplete="username"
+                required
+              />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="E-mail"
+                autoComplete="email"
+                required
+              />
+            </>
+          ) : (
             <input
               type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Nome de usuário"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="Nome de usuário ou e-mail"
               autoComplete="username"
               required
             />

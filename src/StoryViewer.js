@@ -9,7 +9,22 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const STORY_DURATION = 5000;
 
-export default function StoryViewer({ stories, startIndex = 0, onClose }) {
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d="M9 3.6h6l.4 1.2h3.3a.8.8 0 0 1 0 1.6H5.3a.8.8 0 0 1 0-1.6h3.3L9 3.6zM7 8h10l-.4 9.6a2 2 0 0 1-2 1.9H9.4a2 2 0 0 1-2-1.9L7 8zm3 2.4v7m4-7v7"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export default function StoryViewer({ stories, startIndex = 0, onClose, user, onDeleteStory }) {
   const [index, setIndex] = useState(startIndex);
 
   const onCloseRef = useRef(onClose);
@@ -100,6 +115,16 @@ export default function StoryViewer({ stories, startIndex = 0, onClose }) {
         <div className="storyViewer__head">
           <img className="storyViewer__avatar" src={current.image} alt={current.username} />
           <span className="storyViewer__user">{current.username}</span>
+          {user && (
+            <button
+              type="button"
+              className="storyViewer__delete"
+              onClick={() => onDeleteStory(current)}
+              aria-label={`Excluir story de ${current.username}`}
+            >
+              <TrashIcon />
+            </button>
+          )}
           <button
             type="button"
             className="storyViewer__close"
