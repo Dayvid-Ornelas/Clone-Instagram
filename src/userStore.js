@@ -123,6 +123,37 @@ export async function changePassword(username, newPassword) {
   await snapshot.docs[0].ref.update({ senhaHash });
 }
 
+/**
+ * Define/redefine a senha por nome de usuário (ou e-mail), SEM exigir a senha
+ * antiga — usado no "Esqueceu a senha?" da tela de login. Se o usuário ainda
+ * não existir na coleção, cria o registro (permite adotar contas antigas).
+ */
+export async function setPassword(identifier, newPassword) {
+  const value = (identifier || '').trim();
+  if (!value) throw new Error('Informe seu nome de usuário ou e-mail.');
+  if (!newPassword) throw new Error('Informe a nova senha.');
+
+  const senhaHash = await sha256(newPassword);
+
+  let user = await findByField('username', value);
+  if (!user) user = await findByField('email', value);
+
+  if (user) {
+    await db.collection('usuarios').doc(user.id).update({ senhaHash });
+    return user;
+  }
+
+  const isEmail = value.includes('@');
+  const name = isEmail ? value.split('@')[0] : value;
+  const docRef = await db.collection('usuarios').add({
+    username: name,
+    email: isEmail ? value : '',
+    senhaHash,
+    criadoEm: new Date().toISOString(),
+  });
+  return { id: docRef.id, username: name, email: isEmail ? value : '', senhaHash };
+}
+
 export function logout() {
   setSessionUser(null);
 }
