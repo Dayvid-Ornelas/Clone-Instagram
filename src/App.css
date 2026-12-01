@@ -1,298 +1,739 @@
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ==========================================================================
+   App.css — Clone do Instagram
+   Estilo mobile-first, centralizado em ~470px, fundo claro e cantos suaves.
+   ========================================================================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-body{
-    background-color: rgb(220, 220, 220);
+:root {
+  --ig-blue: #0095f6;
+  --ig-border: #dbdbdb;
+  --ig-text: #262626;
+  --ig-muted: #8e8e8e;
+  --ig-bg: #fafafa;
+  --ig-gradient: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
 }
 
-.center{
-    display: flex;
-    margin: 0 auto;
-    padding: 0 2%;
-    max-width: 1100px;
+body {
+  background-color: var(--ig-bg);
+  color: var(--ig-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.header{
-    padding: 10px 0;
-    background-color: white;
-    border-bottom: 2px solid rgb(230, 230, 230);
+button {
+  font-family: inherit;
+  cursor: pointer;
 }
 
-.header__logo{
-    width: 40%;
+img {
+  display: block;
 }
 
-.header__loginForm{
-    width: 60%;
-    text-align: right;
+/* ---------------------------------------------------------------- Layout -- */
+
+.App {
+  min-height: 100vh;
 }
 
-.header__loginForm form{
-    display: inline-block;
+.appMain {
+  max-width: 470px;
+  margin: 0 auto;
+  padding-bottom: 48px;
 }
 
-.header__loginForm input[type=text],
-.header__loginForm input[type=password]{
-    width: 180px;
-    height: 25px;
-    margin-right: 5px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    padding-left: 10px;
+/* ---------------------------------------------------------------- Header -- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--ig-border);
 }
 
-.header__loginForm input[type=submit]{
-    height: 25px;
-    background-color: #0095f6;
-    color: white;
-    border: 0;
-    padding: 0 10px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 14px;
+.header__inner {
+  max-width: 470px;
+  margin: 0 auto;
+  height: 54px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.btn__criarConta{
-    display: inline-block;
+.header__logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
-.btn__criarConta a{
-    text-decoration: none;
-    color: #0095f6;
-    font-size: 14px;
-    margin: 0 10px;
+.header__wordmark {
+  height: 30px;
+  width: auto;
 }
 
-.header__logadoInfo{
-    width: 50%;
-    text-align: right;
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.header__logadoInfo a{
-    margin: 0 10px;
-    background-color: #0095f6;
-    color: white;
-    text-decoration: none;
-    padding: 3px 10px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 14px;
+.header__icon {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ig-text);
 }
 
-.modalCriarConta{
-    display: none;
-    position: fixed;
-    left: 0;
-    top: 0;
+.header__profile {
+  position: relative;
+}
+
+.userMenu {
+  position: absolute;
+  top: 42px;
+  right: 0;
+  min-width: 190px;
+  background: #ffffff;
+  border: 1px solid var(--ig-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  z-index: 30;
+}
+
+.userMenu__greeting {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ig-border);
+  font-size: 14px;
+}
+
+.userMenu__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 0;
+  border-bottom: 1px solid var(--ig-border);
+  font-size: 14px;
+  color: var(--ig-text);
+}
+
+.userMenu__item:last-child {
+  border-bottom: 0;
+}
+
+.userMenu__item:hover {
+  background: #fafafa;
+}
+
+.userMenu__item--danger {
+  color: #ed4956;
+}
+
+/* ---------------------------------------------------------------- Avatar -- */
+
+.avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #dbdbdb;
+  overflow: hidden;
+}
+
+.avatar--ring {
+  padding: 2px;
+  background: var(--ig-gradient);
+  overflow: visible;
+}
+
+.avatar__img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar--ring .avatar__img,
+.avatar--ring .avatar__initials {
+  border: 2px solid #ffffff;
+}
+
+.avatar__initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(45deg, #7f7fd5, #86a8e7, #91eae4);
+}
+
+.avatar__badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ig-blue);
+  color: #ffffff;
+  font-size: 15px;
+  line-height: 19px;
+  text-align: center;
+  border: 2px solid #ffffff;
+}
+
+/* --------------------------------------------------------------- Stories -- */
+
+.stories {
+  background: #ffffff;
+  border-bottom: 1px solid var(--ig-border);
+  margin-bottom: 12px;
+}
+
+.stories__track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 14px;
+  scrollbar-width: none;
+}
+
+.stories__track::-webkit-scrollbar {
+  display: none;
+}
+
+.stories__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 74px;
+  flex: 0 0 auto;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.stories__item--button {
+  cursor: pointer;
+}
+
+.stories__ring {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--ig-gradient);
+}
+
+.stories__name {
+  font-size: 12px;
+  color: var(--ig-text);
+  max-width: 74px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* ----------------------------------------------------------- Story viewer -- */
+
+.storyViewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.storyViewer__frame {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  max-height: 92vh;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.storyViewer__media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.storyViewer__progress {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  z-index: 3;
+}
+
+.storyViewer__bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+.storyViewer__fill {
+  height: 100%;
+  width: 0;
+  background: #ffffff;
+}
+
+.storyViewer__fill--done {
+  width: 100%;
+}
+
+.storyViewer__fill--active {
+  animation: storyFill 5s linear forwards;
+}
+
+@keyframes storyFill {
+  from {
+    width: 0;
+  }
+  to {
     width: 100%;
-    height: 100%;
-    background-color: rgb(0, 0, 0, 0.5);
+  }
 }
 
-.formCriarConta{
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    background-color: white;
-    padding: 20px;
-    width: 80%;
-    max-width: 700px;
-    text-align: center;
+.storyViewer__head {
+  position: absolute;
+  top: 22px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 3;
 }
 
-.formCriarConta input{
-    width: 100%;
-    height: 30px;
-    margin-bottom: 10px;
-    padding-left: 10px;
-    border: 1px solid #ccc;
+.storyViewer__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
 }
 
-.formCriarConta input[type=submit]{
-    background-color: #0095f6;
-    color: white;
-    cursor: pointer;
+.storyViewer__user {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1;
 }
 
-.close-modal-criar{
-    position: absolute;
-    right: -10px;
-    top: -10px;
-    cursor: pointer;
-    width: 30px;
-    text-align: center;
-    color: white;
-    line-height: 30px;
-    height: 30px;
-    background-color: #0095f6;
-    border-radius: 15px;
+.storyViewer__close {
+  background: none;
+  border: 0;
+  color: #ffffff;
+  font-size: 28px;
+  line-height: 1;
+  padding: 0 4px;
 }
 
-.modalUpload{
-    display: none;
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgb(0, 0, 0, 0.5);
+.storyViewer__nav {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  border: 0;
+  background: transparent;
+  z-index: 2;
 }
 
-.formUpload{
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    background-color: white;
-    padding: 20px;
-    width: 80%;
-    max-width: 700px;
-    text-align: center;
+.storyViewer__nav--prev {
+  left: 0;
 }
 
-.formUpload input{
-    width: 100%;
-    height: 30px;
-    margin-bottom: 10px;
-    padding-left: 10px;
-    border: 1px solid #ccc;
+.storyViewer__nav--next {
+  right: 0;
 }
 
-.formUpload input[type=submit]{
-    background-color: #0095f6;
-    color: white;
-    cursor: pointer;
+/* ------------------------------------------------------------------ Feed -- */
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.close-modal-criar{
-    position: absolute;
-    right: -10px;
-    top: -10px;
-    cursor: pointer;
-    width: 30px;
-    text-align: center;
-    color: white;
-    line-height: 30px;
-    height: 30px;
-    background-color: #0095f6;
-    border-radius: 15px;
+.post {
+  background: #ffffff;
+  border: 1px solid var(--ig-border);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-.postSingle{
-    background-color: white;
-    max-width: 700px;
-    margin: 10px auto;
-    padding-bottom: 40px;
+.post__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
 }
 
-.postSingle img{
-    width: 100%;
+.post__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.postSingle p{
-    padding: 10px;
+.post__username {
+  font-size: 14px;
+  font-weight: 600;
 }
 
-#titulo{
-    border-bottom: 1px solid #4b4b4b;
+.post__more {
+  color: var(--ig-text);
+  letter-spacing: 1px;
+  font-weight: 700;
 }
 
-.postSingle form{
-    padding: 20px;
+.post__image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #efefef;
 }
 
-.postSingle textarea{
-    width: 100%;
-    height: 120px;
-    border: 1px solid #ccc;
-    padding: 10px;
+.post__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 6px;
 }
 
-.postSingle input[type=submit]{
-    background-color: #0095f6;
-    color: white;
-    border: 0;
-    padding: 8px 10px;
-    border-radius: 10px;
-    cursor: pointer;
+.post__action {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
 }
 
-.coments{
-    margin-left: 20px;
+.post__action--save {
+  margin-left: auto;
 }
 
-.coments h2{
-    color: #4b4b4b;
-    padding: 8px 0;
+.post__body {
+  padding: 0 12px 12px;
 }
 
-.coments p{
-    font-size: 14px;
+.post__likes {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
 }
 
-@media screen and (max-width: 768px){
-    .header__logo{
-        width: 20%;
-    }
-    .header__loginForm{
-        width: 80%;
-    }
+.post__caption {
+  font-size: 14px;
+  margin-bottom: 6px;
 }
 
-@media screen and (max-width: 425px){
-    .center{
-        flex-direction: column;
-        padding: 0;
-        text-align: center
-    }
-    .header__logo{
-        width: 100%;
-        margin-bottom: 10px;
-    }
-    .header__loginForm{
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        text-align: center;
-    }
-    .header__loginForm form{
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-    }   
-    .header__loginForm input[type=text],
-    .header__loginForm input[type=password]{
-        width: 220px;
-    }
-    .header__logadoInfo{
-        width: 100%;
-        text-align: center;
-    }
-    .header__logadoInfo span{
-        margin: 0 10px;
-    }
-    .postSingle{
-        width: 90%;
-        margin-bottom: 30px;
-    }
+.post__comments {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 6px;
 }
 
-@media screen and (max-width: 320px){
-    .header__logadoInfo{
-        display: flex;
-        flex-direction: column;
-        text-align: center;
-    }
-    .header__logadoInfo span{
-        margin: 5px;
-    }
-    .header__logadoInfo a{
-        width: 100px;
-        margin: 5px auto;
-    }
+.post__comment {
+  font-size: 14px;
+}
+
+.post__comment b {
+  font-weight: 600;
+}
+
+.post__addComment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--ig-border);
+  padding-top: 10px;
+}
+
+.post__addComment input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  font-size: 14px;
+  background: transparent;
+}
+
+.post__addComment button {
+  background: none;
+  border: 0;
+  color: var(--ig-blue);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.post__addComment button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.post__loginPrompt {
+  background: none;
+  border: 0;
+  color: var(--ig-muted);
+  font-size: 14px;
+  padding: 4px 0;
+}
+
+/* ----------------------------------------------------------- Login screen -- */
+
+.auth {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--ig-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.auth__close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: 0;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ig-text);
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 360px;
+  background: #ffffff;
+  border: 1px solid var(--ig-border);
+  border-radius: 12px;
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.auth__logo {
+  font-family: 'Segoe Script', 'Brush Script MT', 'Grand Hotel', cursive;
+  font-style: italic;
+  font-size: 40px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.auth__subtitle {
+  font-size: 14px;
+  color: var(--ig-muted);
+  margin-bottom: 20px;
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth__form input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ig-border);
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 14px;
+}
+
+.auth__submit {
+  height: 40px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ig-blue);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth__submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth__error {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #ed4956;
+}
+
+.auth__switch {
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.auth__switch button {
+  background: none;
+  border: 0;
+  color: var(--ig-blue);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 0;
+}
+
+/* ---------------------------------------------------------------- Modal -- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal__card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal__close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  background: none;
+  border: 0;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ig-text);
+}
+
+.modal__title {
+  font-size: 18px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal__form input[type='text'] {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ig-border);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.modal__file {
+  display: block;
+  text-align: center;
+  border: 1px dashed var(--ig-border);
+  border-radius: 6px;
+  padding: 14px;
+  font-size: 14px;
+  color: var(--ig-muted);
+  cursor: pointer;
+}
+
+.modal__file input {
+  display: none;
+}
+
+.modal__preview {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.modal__hint {
+  font-size: 13px;
+  color: var(--ig-muted);
+  text-align: center;
+}
+
+.modal__error {
+  font-size: 13px;
+  color: #ed4956;
+  text-align: center;
+}
+
+.modal__submit {
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ig-blue);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.modal__submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------- Responsivo -- */
+
+@media (max-width: 500px) {
+  .appMain {
+    max-width: 100%;
+  }
+
+  .feed {
+    gap: 8px;
+  }
+
+  .post {
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+
+  .storyViewer__frame {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0;
+  }
 }

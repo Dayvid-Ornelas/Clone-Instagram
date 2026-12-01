@@ -1,63 +1,194 @@
+/**
+ * Post.js
+ * Cartão de publicação no estilo Instagram: cabeçalho (avatar + usuário +
+ * menu), imagem, linha de ações (curtir/comentar/compartilhar/salvar via SVG
+ * inline), contagem de curtidas, legenda e seção de comentários em tempo real.
+ */
+import React, { useEffect, useState } from 'react';
+import firebase from 'firebase';
 import { db } from './firebase.js';
-import firebase from 'firebase'
-import { useEffect, useState } from 'react';
+import Avatar from './Avatar.js';
 
-function Post(props){
-
-    const [comentarios, setComentarios] = useState([])
-
-    useEffect(() => {
-      db.collection('posts').doc(props.id).collection("comentarios").orderBy('timestamp', 'desc').onSnapshot((snapshot) => {
-      setComentarios(snapshot.docs.map((document) => {
-        return{id:document.id,info:document.data()}
-      }))
-    })
-    }, [props.id])
-    
-    function comentar(id, e){
-      e.preventDefault()
-
-      let comentarioAtual = document.querySelector("#comentario"+id).value
-
-      db.collection("posts").doc(id).collection("comentarios").add({
-        nome: props.user,
-        comentario: comentarioAtual,
-        timestamp: firebase.firestore.FieldValue.serverTimestamp()
-      })
-
-      alert("Comentário feito com sucesso!")
-
-      document.querySelector("#comentario"+id).value = ""
-    }
-
-    return(
-        <div className="postSingle">
-            <img src={props.info.image} alt={props.info.titulo || 'Publicação'} />
-            <p id='titulo'><b>{props.info.username}</b>: {props.info.titulo}</p>
-            <div className="coments">
-                <h2>Comentários:</h2>
-                {
-                    comentarios.map((val) => {
-                        return(
-                            <div className="coment-single">
-                                <p><b>{val.info.nome}</b>: {val.info.comentario}</p>
-                            </div>
-                        )
-                    })
-                }
-            </div>
-            {
-                (props.user)?
-                <form onSubmit={(e)=>comentar(props.id,e)}>
-                    <textarea id={"comentario"+props.id}></textarea>
-                    <input type="submit" value="Comentar!"/>
-                </form>
-            :
-                <div></div>
-            }
-            
-        </div>
-    )
+function HeartIcon({ filled }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path
+        d="M12 21s-6.7-4.35-9.33-8.02C1.06 10.75 2.1 7.5 5.03 6.5c1.9-.65 3.8.06 4.97 1.6 1.17-1.54 3.07-2.25 4.97-1.6 2.93 1 3.97 4.25 2.36 6.48C18.7 16.65 12 21 12 21z"
+        fill={filled ? '#ed4956' : 'none'}
+        stroke={filled ? '#ed4956' : '#262626'}
+        strokeWidth="1.8"
+      />
+    </svg>
+  );
 }
 
-export default Post
+function CommentIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path
+        d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"
+        fill="none"
+        stroke="#262626"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path
+        d="M22 3 11 14M22 3l-7 18-4-7-7-4 18-7z"
+        fill="none"
+        stroke="#262626"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function SaveIcon({ filled }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path
+        d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"
+        fill={filled ? '#262626' : 'none'}
+        stroke="#262626"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export default function Post({ id, info, user, onRequireLogin }) {
+  const isSeed = Boolean(info.seed);
+  const [liked, setLiked] = useState(false);
+  const [likes, setLikes] = useState(info.likes || 0);
+  const [saved, setSaved] = useState(false);
+  const [comentarios, setComentarios] = useState([]);
+  const [texto, setTexto] = useState('');
+
+  useEffect(() => {
+    if (isSeed) return undefined;
+    const unsub = db
+      .collection('posts')
+      .doc(id)
+      .collection('comentarios')
+      .orderBy('timestamp', 'desc')
+      .onSnapshot(
+        (snapshot) => {
+          setComentarios(
+            snapshot.docs.map((document) => ({ id: document.id, info: document.data() }))
+          );
+        },
+        () => setComentarios([])
+      );
+    return () => unsub();
+  }, [id, isSeed]);
+
+  function toggleLike() {
+    setLiked((prev) => {
+      setLikes((count) => count + (prev ? -1 : 1));
+      return !prev;
+    });
+  }
+
+  function comentar(e) {
+    e.preventDefault();
+    const valor = texto.trim();
+    if (!valor) return;
+
+    if (isSeed) {
+      setComentarios((prev) => [
+        { id: `local-${Date.now()}`, info: { nome: user, comentario: valor } },
+        ...prev,
+      ]);
+      setTexto('');
+      return;
+    }
+
+    db.collection('posts').doc(id).collection('comentarios').add({
+      nome: user,
+      comentario: valor,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+    setTexto('');
+  }
+
+  return (
+    <article className="post">
+      <div className="post__header">
+        <div className="post__user">
+          <Avatar username={info.username} size={32} />
+          <span className="post__username">{info.username}</span>
+        </div>
+        <span className="post__more" aria-hidden="true">•••</span>
+      </div>
+
+      <img className="post__image" src={info.image} alt={info.titulo || 'Publicação'} />
+
+      <div className="post__actions">
+        <button type="button" className="post__action" onClick={toggleLike} aria-label="Curtir">
+          <HeartIcon filled={liked} />
+        </button>
+        <button type="button" className="post__action" aria-label="Comentar">
+          <CommentIcon />
+        </button>
+        <button type="button" className="post__action" aria-label="Compartilhar">
+          <ShareIcon />
+        </button>
+        <button
+          type="button"
+          className="post__action post__action--save"
+          onClick={() => setSaved((s) => !s)}
+          aria-label="Salvar"
+        >
+          <SaveIcon filled={saved} />
+        </button>
+      </div>
+
+      <div className="post__body">
+        <p className="post__likes">{likes} curtidas</p>
+        {info.titulo && (
+          <p className="post__caption">
+            <b>{info.username}</b> {info.titulo}
+          </p>
+        )}
+
+        {comentarios.length > 0 && (
+          <div className="post__comments">
+            {comentarios.map((val) => (
+              <p className="post__comment" key={val.id}>
+                <b>{val.info.nome}</b> {val.info.comentario}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {user ? (
+          <form className="post__addComment" onSubmit={comentar}>
+            <input
+              type="text"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder="Adicione um comentário..."
+              aria-label={`Comentar em ${info.username}`}
+            />
+            <button type="submit" disabled={!texto.trim()}>
+              Publicar
+            </button>
+          </form>
+        ) : (
+          <button type="button" className="post__loginPrompt" onClick={onRequireLogin}>
+            Faça login para comentar
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
