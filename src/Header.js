@@ -9,7 +9,7 @@ import Avatar from './Avatar.js';
 
 function InstagramWordmark() {
   return (
-    <svg className="header__wordmark" viewBox="0 0 132 34" role="img" aria-label="Instagram">
+    <svg className="header__wordmark" viewBox="0 0 160 34" role="img" aria-label="Instagram">
       <text
         x="0"
         y="26"
