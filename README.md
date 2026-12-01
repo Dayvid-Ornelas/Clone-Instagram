@@ -1,70 +1,141 @@
-# Getting Started with Create React App
+# 📸 Clone do Instagram
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Um clone funcional do Instagram construído com **React** e **Firebase**, desenvolvido durante o curso de JavaScript da [DuckCode](https://duckcode.com.br/).
 
-## Available Scripts
+O projeto reproduz o fluxo principal de uma rede social de fotos: autenticação de usuários, feed de publicações em tempo real, comentários e upload de imagens — tudo persistido no Firebase (Authentication, Firestore e Storage).
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## ✨ Funcionalidades
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Autenticação de usuários** — cadastro e login com e-mail e senha (Firebase Authentication), com `displayName` (username) por usuário.
+- **Feed de publicações em tempo real** — os posts são carregados do Firestore e atualizados automaticamente via `onSnapshot` (sem recarregar a página).
+- **Upload de fotos** — envio de imagem para o Firebase Storage, com barra de progresso, e criação do post vinculada ao usuário logado.
+- **Comentários** — cada post tem sua própria coleção de comentários, também em tempo real.
+- **Sessão persistente** — o estado de login é mantido entre recarregamentos (`onAuthStateChanged`).
+- **Interface com modais** — criação de conta e upload em janelas modais, no estilo da aplicação original.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## 🛠️ Stack
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Camada | Tecnologia |
+|---|---|
+| Front-end | React 18 (Create React App / `react-scripts` 5) |
+| Banco de dados | Cloud Firestore (NoSQL, tempo real) |
+| Autenticação | Firebase Authentication |
+| Armazenamento | Firebase Storage |
+| SDK | Firebase v8 (API namespaced) |
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🚀 Como rodar
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+**Pré-requisitos:** Node.js 18+ e npm.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+# 1. Clonar
+git clone https://github.com/Dayvid-Ornelas/Clone-Instagram.git
+cd Clone-Instagram
 
-### `npm run eject`
+# 2. Instalar dependências
+npm install
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+# 3. Rodar em modo desenvolvimento
+npm start
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+A aplicação abre em `http://localhost:3000`.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+**Build de produção:**
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```bash
+npm run build
+```
 
-## Learn More
+<details>
+<summary>Usando Windows (PowerShell)?</summary>
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Os comandos de limpeza mudam no PowerShell:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```powershell
+Remove-Item -Recurse -Force node_modules
+npm ci
+npm start
+```
 
-### Code Splitting
+</details>
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+---
 
-### Analyzing the Bundle Size
+## 📁 Estrutura do projeto
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+```
+Clone-Instagram/
+├── public/               # Arquivos estáticos (index.html, ícones, manifest)
+├── src/
+│   ├── App.js            # Componente raiz — feed e estado de autenticação
+│   ├── Header.js         # Cabeçalho, login/cadastro e upload de post
+│   ├── Post.js           # Cartão de publicação + lista de comentários
+│   ├── firebase.js       # Inicialização do Firebase (auth, db, storage)
+│   ├── App.css           # Estilos dos componentes
+│   ├── index.js          # Ponto de entrada do React
+│   └── index.css         # Estilos globais
+├── firebase.json         # Configuração de hosting do Firebase
+└── package.json
+```
 
-### Making a Progressive Web App
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## ⚙️ Como funciona
 
-### Advanced Configuration
+1. **`firebase.js`** inicializa o app Firebase e exporta as instâncias de `auth`, `db` e `storage`.
+2. **`App.js`** escuta `onAuthStateChanged` para saber se há usuário logado e assina a coleção `posts` com `orderBy('timestamp', 'desc').onSnapshot(...)`, atualizando o feed em tempo real.
+3. **`Header.js`** cuida de login, cadastro e do upload: a imagem sobe para o Storage, a URL pública é obtida e um novo documento é criado em `posts` com título, imagem, username e timestamp.
+4. **`Post.js`** assina a subcoleção `comentarios` de cada post e permite adicionar novos comentários.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Modelo de dados (Firestore)
 
-### Deployment
+```
+posts/{postId}
+  ├── titulo:    string
+  ├── image:     string (URL do Storage)
+  ├── username:  string
+  ├── timestamp: serverTimestamp
+  └── comentarios/{comentarioId}
+        ├── nome:       string
+        ├── comentario: string
+        └── timestamp:  serverTimestamp
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+---
 
-### `npm run build` fails to minify
+## ⚠️ Observação sobre as imagens
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+As imagens de exemplo originalmente ficavam no **Firebase Storage** do projeto de estudo. Como o plano gratuito do Google passou a exigir billing (plano Blaze) para o Storage, as URLs antigas hoje respondem com HTTP `402 Payment Required` — então as fotos de exemplo podem não aparecer sem reativar o billing ou mover os arquivos para um armazenamento próprio.
+
+Esse é o único ponto que depende de configuração externa; toda a lógica da aplicação continua íntegra.
+
+---
+
+## 🎓 Contexto
+
+Projeto desenvolvido como parte do curso de JavaScript da **DuckCode**, com o objetivo de praticar:
+
+- Componentização com React (props, estado, hooks como `useState` e `useEffect`);
+- Integração do front-end com serviços do Firebase;
+- Leitura e escrita de dados em tempo real no Firestore;
+- Upload e recuperação de arquivos no Storage;
+- Manipulação de formulários e do DOM em uma SPA.
+
+---
+
+## 👤 Autor
+
+**Dayvid Ornelas**
+- GitHub: [@Dayvid-Ornelas](https://github.com/Dayvid-Ornelas)
+- Ornelas Web Solutions — *"Criando soluções digitais que impulsionam seu negócio!"*
+
+---
+
+<p align="center"><i>Projeto de estudo — feito para aprender, compartilhado para evoluir.</i></p>
