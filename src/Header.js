@@ -135,7 +135,7 @@ function Header(props){
       </div>
       <div className="center">
         <div className="header__logo">
-          <a href="#"><img src="https://www.instagram.com/static/images/web/mobile_nav_type_logo.png/735145cfe0a4.png"/></a>
+          <a href="#" onClick={(e)=>abrirModalCriarConta(e)}><img src="https://www.instagram.com/static/images/web/mobile_nav_type_logo.png/735145cfe0a4.png" alt="Instagram" /></a>
         </div>
         {
           (props.user)?

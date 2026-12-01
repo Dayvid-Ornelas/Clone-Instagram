@@ -12,7 +12,7 @@ function Post(props){
         return{id:document.id,info:document.data()}
       }))
     })
-    }, [])
+    }, [props.id])
     
     function comentar(id, e){
       e.preventDefault()
@@ -32,7 +32,7 @@ function Post(props){
 
     return(
         <div className="postSingle">
-            <img src={props.info.image}/>
+            <img src={props.info.image} alt={props.info.titulo || 'Publicação'} />
             <p id='titulo'><b>{props.info.username}</b>: {props.info.titulo}</p>
             <div className="coments">
                 <h2>Comentários:</h2>
